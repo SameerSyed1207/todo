@@ -26,6 +26,7 @@
 html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
 .grip,.task{-webkit-touch-callout:none}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 .wrap{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + clamp(16px,4vw,40px)) max(4vw,16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 120px) max(4vw,16px,env(safe-area-inset-left))}
 h1{font-size:clamp(32px,7vw,44px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
@@ -101,6 +102,13 @@ ul:has(.task)>.none{display:none}
 #panel{background:var(--card);border-radius:18px;padding:14px;margin:20px 0 8px}
 #panel .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 #panel .ph .pri{min-height:44px;font-size:16px}
+#panel{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto;overscroll-behavior:contain;margin:0;box-shadow:0 24px 70px rgb(0 0 0/.45);border:1px solid var(--line);animation:pop .18s ease}
+#scrim{position:fixed;inset:0;z-index:59;background:rgb(0 0 0/.55);animation:fade .18s ease}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-48%) scale(.98)}}
+@keyframes fade{from{opacity:0}}
+@media(max-width:600px){#panel{top:auto;bottom:0;left:0;transform:none;width:100%;max-height:88dvh;border-radius:22px 22px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom));animation:sheet .22s ease}}
+@keyframes sheet{from{transform:translateY(100%)}}
+body.modal{overflow:hidden}
 .hbtns{display:flex;gap:8px;align-items:center}
 .ibtn{width:44px;padding:0;display:grid;place-items:center}
 .ibtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -124,7 +132,7 @@ ul:has(.task)>.none{display:none}
 .confirm select{width:auto;flex:1}
 .bk{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
 .bk h3{margin:0;font-size:17px}.bk p{margin:4px 0 10px;color:var(--mute);font-size:14px}
-.filebtn{display:inline-flex;align-items:center;position:relative;overflow:hidden}
+.filebtn,.edrow label.filebtn{display:inline-flex;align-items:center;position:relative;overflow:hidden;font-size:16px;font-weight:500;color:var(--ink)}
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
 textarea{font:14px/1.4 ui-monospace,Menlo,monospace;width:100%;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px}
 details{margin-top:30px}
@@ -160,7 +168,8 @@ summary span{font-weight:500;font-size:14px}
   <div class="legend" id="legend"></div>
   <div class="strow"><div id="status" role="status"></div><button type="button" class="link" id="syncbtn" hidden data-a="sopen">Turn on sync</button></div>
 
-  <section id="panel" hidden aria-label="Settings">
+  <div id="scrim" hidden data-a="pclose"></div>
+  <section id="panel" hidden role="dialog" aria-modal="true" aria-label="Settings">
     <div class="ph"><h2>Settings</h2><button type="button" class="pri" data-a="pclose">Close</button></div>
     <div class="bk first" id="syncbox" hidden></div>
     <div class="bk">
@@ -304,7 +313,7 @@ function toast(msg,fn){
 }
 $('#tundo').addEventListener('click',()=>{const f=undoFn;undoFn=null;$('#toast').classList.remove('on');if(f)f()});
 function press(sel,v){document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)))}
-const setPanel=open=>{$('#panel').hidden=!open;$('#sopen').setAttribute('aria-expanded',String(open))};
+const setPanel=open=>{$('#panel').hidden=!open;$('#scrim').hidden=!open;document.body.classList.toggle('modal',open);$('#sopen').setAttribute('aria-expanded',String(open));if(open){const c=$('#panel [data-a=pclose]');if(c)c.focus()}else{const g=$('#sopen');if(g)g.focus()}};
 
 function removeSection(k,mode,target){
   const prevS=sections.map(s=>({...s})),aff=tasks.filter(t=>secOf(t.cat).k===k),prevT=aff.map(t=>({...t}));
@@ -385,7 +394,7 @@ document.addEventListener('submit',e=>{
     editing=null;render();persist(t);
   }
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editing){editing=null;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#panel').hidden){setPanel(false);return}if(e.key==='Escape'&&editing){editing=null;render()}});
 $('#other').addEventListener('input',()=>{if($('#other').value)press('.chip.tm','')});
 
 /* drag & drop, within and between lists — a floating "ghost" follows the finger */
