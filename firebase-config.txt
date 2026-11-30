@@ -1,3 +1,8 @@
-PASTE YOUR FIREBASE SETTINGS HERE.
-Replace all of this text with the code Firebase shows you when you register the web app
-(the part that starts with "const firebaseConfig = {"). It's fine to paste the whole block.
+const firebaseConfig = {
+  apiKey: "AIzaSyCPw8xLucjy3vDixFhAEf8C0hRQWB_yY7Y",
+  authDomain: "todo-4a4a9.firebaseapp.com",
+  projectId: "todo-4a4a9",
+  storageBucket: "todo-4a4a9.firebasestorage.app",
+  messagingSenderId: "678130509733",
+  appId: "1:678130509733:web:2da0b5b5ca88a2e3b4ea4c"
+};
