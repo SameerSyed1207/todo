@@ -101,6 +101,13 @@ ul:has(.task)>.none{display:none}
 #panel{background:var(--card);border-radius:18px;padding:14px;margin:20px 0 8px}
 #panel .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 #panel .ph .pri{min-height:44px;font-size:16px}
+.hbtns{display:flex;gap:8px;align-items:center}
+.ibtn{width:44px;padding:0;display:grid;place-items:center}
+.ibtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#editbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sec .prow{border-top:0;border-bottom:2px solid var(--c);padding:10px 0 12px}
+.addlist{margin-top:22px;width:100%;min-height:52px;border-style:dashed;font-weight:600}
+.bk.first{border-top:0;margin-top:4px;padding-top:0}
 .prow{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}
 .pline{display:flex;gap:6px;align-items:center}
 .pline .sw{flex:none;width:14px;height:44px;border-radius:7px;background:var(--c)}
@@ -138,6 +145,8 @@ summary span{font-weight:500;font-size:14px}
   .sec .task:last-child{border-bottom:0}
   .sec ul{min-height:64px}
   .sec.closed ul{min-height:0}
+  .addlist{margin-top:16px}
+  .confirm .edrow select{flex:1 1 100%}
   body.drag .sec ul{min-height:64px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -145,17 +154,15 @@ summary span{font-weight:500;font-size:14px}
 </head>
 <body>
 <main class="wrap">
-  <div class="head"><h1>To do</h1><button type="button" class="btn" data-a="popen" aria-expanded="false" id="popen">Edit lists</button></div>
+  <div class="head"><h1>To do</h1><div class="hbtns"><button type="button" class="btn" data-a="editlists" aria-pressed="false" id="editbtn">Edit lists</button><button type="button" class="btn ibtn" data-a="sopen" aria-expanded="false" id="sopen" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.1 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg></button></div></div>
   <div class="left"><b id="total">0m</b> left · <span id="count">0 tasks</span></div>
   <div class="bar" id="bar" aria-hidden="true"></div>
   <div class="legend" id="legend"></div>
-  <div class="strow"><div id="status" role="status"></div><button type="button" class="link" id="syncbtn" hidden data-a="popen">Turn on sync</button></div>
+  <div class="strow"><div id="status" role="status"></div><button type="button" class="link" id="syncbtn" hidden data-a="sopen">Turn on sync</button></div>
 
-  <section id="panel" hidden aria-label="Edit your lists">
-    <div class="ph"><h2>Your lists</h2><button type="button" class="pri" data-a="pclose">Done</button></div>
-    <div id="plist"></div>
-    <button type="button" class="btn" data-a="padd">+ Add a list</button>
-    <div class="bk" id="syncbox" hidden></div>
+  <section id="panel" hidden aria-label="Settings">
+    <div class="ph"><h2>Settings</h2><button type="button" class="pri" data-a="pclose">Close</button></div>
+    <div class="bk first" id="syncbox" hidden></div>
     <div class="bk">
       <h3>Backup</h3>
       <p>Your list is saved on this phone. Save a backup now and then, just in case.</p>
@@ -187,6 +194,7 @@ summary span{font-weight:500;font-size:14px}
   </form>
 
   <div id="lists"></div>
+  <button type="button" class="btn addlist" id="addlistbtn" data-a="padd" hidden>+ Add a list</button>
 
   <details id="donebox">
     <summary>Done <span id="donecount">0</span></summary>
@@ -194,7 +202,7 @@ summary span{font-weight:500;font-size:14px}
     <button type="button" class="btn" id="clear" data-a="clear">Clear done tasks</button>
   </details>
 
-  <p class="tip">Drag the handle on the right to reorder a task or move it to another list. Tap a task to rename it or change its time. Tap the circle when it's finished. Tap a list's name to fold it away; drag a task onto a folded list to open it while you choose a spot.</p>
+  <p class="tip">Drag the handle on the right to reorder a task or move it to another list. Tap a task to rename it or change its time. Tap the circle when it's finished. Tap a list's name to fold it away. Tap Edit lists to rename, recolour, reorder, add or remove lists; sync and backups are in Settings (the gear).</p>
 </main>
 <div id="toast" aria-live="polite"><span id="tmsg"></span><button type="button" id="tundo">Undo</button></div>
 
@@ -217,7 +225,7 @@ function normSecs(l){
     out.push({k,n:String(s.n||'').slice(0,40),h:String(s.h||'').slice(0,80),c:hex(s.c)||PAL[out.length%PAL.length],x:!!s.x})}
   return out.length?out:null;
 }
-let tasks=[],sections=DEF.map(s=>({...s})),drag=null,editing=null,removing=null,col=null,dirty=false,addCat='now',addMin=30,toastTimer=null,undoFn=null,secTimer=null;
+let editMode=false,tasks=[],sections=DEF.map(s=>({...s})),drag=null,editing=null,removing=null,col=null,dirty=false,addCat='now',addMin=30,toastTimer=null,undoFn=null,secTimer=null;
 try{const v=JSON.parse(localStorage.getItem(LS)||'[]');if(Array.isArray(v))tasks=v}catch(e){}
 try{const v=normSecs(JSON.parse(localStorage.getItem(LSS)||'null'));if(v)sections=v}catch(e){}
 const secOf=k=>sections.find(s=>s.k===k)||sections[0];
@@ -248,8 +256,7 @@ function row(t){
   return `<li class="task${t.done?' done':''}" data-id="${id}" style="${vars(s)}"><button type="button" class="chk" data-a="toggle" aria-label="${t.done?'Mark as not done':'Mark as done'}"></button><button type="button" class="txt" data-a="edit">${esc(t.title)}</button><span class="min${t.min?'':' unk'}">${t.min?fmt(t.min):'no time'}</span><button type="button" class="x" data-a="del" aria-label="Delete">×</button>${t.done?'':GRIP}</li>`;
 }
 
-function render(){
-  dirty=false;
+function renderTop(){
   if(!sections.some(s=>s.k===addCat))addCat=sections[0].k;
   const open=tasks.filter(t=>!t.done),catOf=t=>secOf(t.cat).k;
   const tot=open.reduce((a,t)=>a+t.min,0),unk=open.filter(t=>!t.min).length;
@@ -262,10 +269,23 @@ function render(){
   $('#bar').innerHTML=tot?sections.map((s,i)=>sums[i]?`<i style="${vars(s)};width:${(sums[i]/tot*100).toFixed(2)}%"></i>`:'').join(''):'';
   $('#legend').innerHTML=sections.map((s,i)=>`<span style="${vars(s)}"><b class="dot"></b>${nm(s)} <strong>${st(i)}</strong></span>`).join('');
   $('#catchips').innerHTML='<span class="lab">List</span>'+sections.map(s=>`<button type="button" class="chip cat" data-a="cat" data-v="${esc(s.k)}" style="${vars(s)}" aria-pressed="${s.k===addCat}">${nm(s)}</button>`).join('');
+  return {open,catOf,st,nm};
+}
+function secEditor(s,i){
+  const n=sections.length,k=esc(s.k),cnt=tasks.filter(t=>secOf(t.cat).k===s.k).length,side=matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)').matches;
+  const conf=removing===s.k?`<div class="confirm"><div>“${esc(s.n||'Untitled')}” has ${cnt} ${cnt===1?'task':'tasks'}.</div><div class="edrow"><select aria-label="Move tasks to">${sections.filter(o=>o.k!==s.k).map(o=>`<option value="${esc(o.k)}">Move to ${esc(o.n||'Untitled')}</option>`).join('')}</select><button type="button" class="btn" data-a="pmove">Move &amp; remove</button></div><div class="edrow"><button type="button" class="btn danger" data-a="pdelall">Delete list and its tasks</button><button type="button" class="btn" data-a="pcancel">Cancel</button></div></div>`:'';
+  return `<div class="prow" data-k="${k}"><div class="pline"><span class="sw"></span><input type="text" class="pn" value="${esc(s.n)}" placeholder="List name" aria-label="List name" maxlength="40"><button type="button" class="ib" data-a="pup" aria-label="Move list ${side?'left':'up'}"${i?'':' disabled'}>${side?'←':'↑'}</button><button type="button" class="ib" data-a="pdown" aria-label="Move list ${side?'right':'down'}"${i<n-1?'':' disabled'}>${side?'→':'↓'}</button><button type="button" class="ib danger" data-a="prem" aria-label="Remove list"${n>1?'':' disabled'}>×</button></div><input type="text" class="phint" value="${esc(s.h)}" placeholder="Short description (optional)" aria-label="Description" maxlength="80"><div class="pal">${PAL.map(p=>`<button type="button" data-a="pcol" data-v="${p}" style="--s:${p}" aria-label="Colour ${p}" aria-pressed="${p===s.c}"></button>`).join('')}<label>Custom <input type="color" class="pc" value="${s.c}" aria-label="Custom colour"></label></div>${conf}</div>`;
+}
+function render(){
+  dirty=false;
+  const {open,catOf,st,nm}=renderTop();
   $('#lists').innerHTML=sections.map((s,i)=>{
     const items=open.filter(t=>catOf(t)===s.k).sort((a,b)=>a.ord-b.ord);
+    if(editMode)return `<section class="sec" style="${vars(s)}">${secEditor(s,i)}<ul data-k="${esc(s.k)}"><li class="none">Nothing here yet.</li>${items.map(row).join('')}</ul></section>`;
     return `<section class="sec${s.x?' closed':''}" style="${vars(s)}"><header><button type="button" class="fold" data-a="fold" data-k="${esc(s.k)}" aria-expanded="${!s.x}"><span class="chev"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg></span><h2><b class="dot"></b>${nm(s)}</h2></button>${s.x&&items.length?`<span class="cnt">${items.length} ${items.length===1?'task':'tasks'}</span>`:''}${s.h&&!s.x?`<span class="hint">${esc(s.h)}</span>`:''}<span class="sum">${st(i)}</span></header><ul data-k="${esc(s.k)}"><li class="none">Nothing here yet.</li>${items.map(row).join('')}</ul></section>`;
   }).join('');
+  $('#addlistbtn').hidden=!editMode;
+  $('#editbtn').setAttribute('aria-pressed',String(editMode));$('#editbtn').textContent=editMode?'Done':'Edit lists';
   const done=tasks.filter(t=>t.done).sort((a,b)=>b.doneAt-a.doneAt);
   $('#donecount').textContent=done.length;
   $('#done').innerHTML=done.length?done.map(row).join(''):'<li class="none">Finished tasks land here.</li>';
@@ -273,17 +293,9 @@ function render(){
   if(editing){const f=document.querySelector('.task.edit input[name=title]');if(f&&!f.dataset.f){f.dataset.f=1;f.focus()}}
 }
 
-function renderPanel(){
-  const n=sections.length;
-  $('#plist').innerHTML=sections.map((s,i)=>{
-    const k=esc(s.k),cnt=tasks.filter(t=>secOf(t.cat).k===s.k).length;
-    const conf=removing===s.k?`<div class="confirm"><div>“${esc(s.n||'Untitled')}” has ${cnt} ${cnt===1?'task':'tasks'}.</div><div class="edrow"><select aria-label="Move tasks to">${sections.filter(o=>o.k!==s.k).map(o=>`<option value="${esc(o.k)}">Move to ${esc(o.n||'Untitled')}</option>`).join('')}</select><button type="button" class="btn" data-a="pmove">Move &amp; remove</button></div><div class="edrow"><button type="button" class="btn danger" data-a="pdelall">Delete list and its tasks</button><button type="button" class="btn" data-a="pcancel">Cancel</button></div></div>`:'';
-    return `<div class="prow" data-k="${k}" style="${vars(s)}"><div class="pline"><span class="sw"></span><input type="text" class="pn" value="${esc(s.n)}" placeholder="List name" aria-label="List name" maxlength="40"><button type="button" class="ib" data-a="pup" aria-label="Move list up"${i?'':' disabled'}>↑</button><button type="button" class="ib" data-a="pdown" aria-label="Move list down"${i<n-1?'':' disabled'}>↓</button><button type="button" class="ib danger" data-a="prem" aria-label="Remove list"${n>1?'':' disabled'}>×</button></div><input type="text" class="phint" value="${esc(s.h)}" placeholder="Short description (optional)" aria-label="Description" maxlength="80"><div class="pal">${PAL.map(p=>`<button type="button" data-a="pcol" data-v="${p}" style="--s:${p}" aria-label="Colour ${p}" aria-pressed="${p===s.c}"></button>`).join('')}<label>Custom <input type="color" class="pc" value="${s.c}" aria-label="Custom colour"></label></div>${conf}</div>`;
-  }).join('');
-}
+const typingInLists=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest('.prow')&&a.matches('input,select'))};
 function refresh(){
-  if(drag||(editing&&tasks.some(t=>t.id===editing)))dirty=true;else{editing=null;render()}
-  if(!$('#panel').hidden&&!$('#panel').contains(document.activeElement))renderPanel();
+  if(drag||(editing&&tasks.some(t=>t.id===editing))||typingInLists()){dirty=true;renderTop()}else{editing=null;render()}
 }
 
 function toast(msg,fn){
@@ -292,37 +304,38 @@ function toast(msg,fn){
 }
 $('#tundo').addEventListener('click',()=>{const f=undoFn;undoFn=null;$('#toast').classList.remove('on');if(f)f()});
 function press(sel,v){document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)))}
-const setPanel=open=>{$('#panel').hidden=!open;$('#popen').setAttribute('aria-expanded',String(open));removing=null;if(open)renderPanel();else saveSecs(true)};
+const setPanel=open=>{$('#panel').hidden=!open;$('#sopen').setAttribute('aria-expanded',String(open))};
 
 function removeSection(k,mode,target){
   const prevS=sections.map(s=>({...s})),aff=tasks.filter(t=>secOf(t.cat).k===k),prevT=aff.map(t=>({...t}));
   if(mode==='move'){let o=Date.now();aff.forEach(t=>{t.cat=target;t.ord=o++;persist(t)})}
   else if(mode==='delete'){tasks=tasks.filter(t=>!aff.includes(t));aff.forEach(t=>persist(t,true))}
   const name=(sections.find(s=>s.k===k)||{}).n||'list';
-  sections=sections.filter(s=>s.k!==k);removing=null;saveSecs(true);render();renderPanel();
+  sections=sections.filter(s=>s.k!==k);removing=null;saveSecs(true);render();
   toast('Removed '+name,()=>{
     sections=prevS;saveSecs(true);
     if(mode==='delete'){tasks=tasks.concat(prevT.map(norm));prevT.forEach(t=>persist(t))}
     else prevT.forEach(p=>{const t=tasks.find(x=>x.id===p.id);if(t){t.cat=p.cat;t.ord=p.ord;persist(t)}});
-    render();renderPanel();
+    render();
   });
 }
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a;
-  if(a==='popen'){setPanel($('#panel').hidden);return}
+  if(a==='sopen'){setPanel($('#panel').hidden);return}
+  if(a==='editlists'){editMode=!editMode;removing=null;editing=null;if(!editMode)saveSecs(true);render();return}
   if(a==='pclose'){setPanel(false);return}
-  if(a==='padd'){const used=new Set(sections.map(s=>s.c));sections.push({k:newId(),n:'New list',h:'',c:PAL.find(p=>!used.has(p))||PAL[sections.length%PAL.length]});saveSecs(true);render();renderPanel();
-    const ins=document.querySelectorAll('#plist .pn');const last=ins[ins.length-1];if(last){last.focus();last.select()}return}
+  if(a==='padd'){const used=new Set(sections.map(s=>s.c));sections.push({k:newId(),n:'New list',h:'',c:PAL.find(p=>!used.has(p))||PAL[sections.length%PAL.length]});saveSecs(true);render();
+    const ins=document.querySelectorAll('#lists .pn');const last=ins[ins.length-1];if(last){last.focus();last.select()}return}
   const pr=b.closest('.prow');
   if(pr){
     const k=pr.dataset.k,i=sections.findIndex(s=>s.k===k),s=sections[i];if(!s)return;
-    if(a==='pcol'){s.c=b.dataset.v;saveSecs(true);render();renderPanel()}
-    else if(a==='pup'&&i>0){[sections[i-1],sections[i]]=[sections[i],sections[i-1]];saveSecs(true);render();renderPanel()}
-    else if(a==='pdown'&&i<sections.length-1){[sections[i+1],sections[i]]=[sections[i],sections[i+1]];saveSecs(true);render();renderPanel()}
-    else if(a==='prem'&&sections.length>1){const cnt=tasks.filter(t=>secOf(t.cat).k===k).length;if(!cnt)removeSection(k,'none');else{removing=k;renderPanel()}}
-    else if(a==='pcancel'){removing=null;renderPanel()}
+    if(a==='pcol'){s.c=b.dataset.v;saveSecs(true);render()}
+    else if(a==='pup'&&i>0){[sections[i-1],sections[i]]=[sections[i],sections[i-1]];saveSecs(true);render()}
+    else if(a==='pdown'&&i<sections.length-1){[sections[i+1],sections[i]]=[sections[i],sections[i+1]];saveSecs(true);render()}
+    else if(a==='prem'&&sections.length>1){const cnt=tasks.filter(t=>secOf(t.cat).k===k).length;if(!cnt)removeSection(k,'none');else{removing=k;render()}}
+    else if(a==='pcancel'){removing=null;render()}
     else if(a==='pmove'){const sel=pr.querySelector('.confirm select');if(sel)removeSection(k,'move',sel.value)}
     else if(a==='pdelall')removeSection(k,'delete');
     return;
@@ -347,14 +360,15 @@ document.addEventListener('click',e=>{
   }
 });
 
-$('#plist').addEventListener('input',e=>{
+$('#lists').addEventListener('input',e=>{
   const pr=e.target.closest('.prow');if(!pr)return;const s=sections.find(x=>x.k===pr.dataset.k);if(!s)return;
   if(e.target.classList.contains('pn'))s.n=e.target.value.slice(0,40);
   else if(e.target.classList.contains('phint'))s.h=e.target.value.slice(0,80);
-  else if(e.target.classList.contains('pc')){const c=hex(e.target.value);if(!c)return;s.c=c;pr.setAttribute('style',vars(s));pr.querySelectorAll('[data-a=pcol]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===c)))}
-  render();saveSecs();
+  else if(e.target.classList.contains('pc')){const c=hex(e.target.value);if(!c)return;s.c=c;const sec=pr.closest('.sec');if(sec)sec.setAttribute('style',vars(s));pr.querySelectorAll('[data-a=pcol]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===c)))}
+  else return;
+  renderTop();saveSecs();
 });
-$('#plist').addEventListener('change',e=>{if(e.target.classList.contains('pc')){saveSecs(true);renderPanel()}});
+$('#lists').addEventListener('change',e=>{if(e.target.classList.contains('pc')){saveSecs(true);render()}});
 
 document.addEventListener('submit',e=>{
   const f=e.target;e.preventDefault();
@@ -486,7 +500,7 @@ window.TodoApp={
   body,SEC,status,
   setRemote(adapter){col=adapter||null},
   applyRemote(o){
-    if(o.sections){const l=normSecs(o.sections);if(l&&!$('#panel').contains(document.activeElement))sections=l}
+    if(o.sections){const l=normSecs(o.sections);if(l&&!typingInLists())sections=l}
     if(o.tasks)tasks=o.tasks.filter(t=>t&&t.id&&t.id!==SEC).map(norm);
     cacheLocal();refresh();
   }
@@ -513,8 +527,8 @@ function applyRestore(){
   if(!pendingRestore)return;const prevS=sections,prevT=tasks;
   sections=pendingRestore.sections;tasks=pendingRestore.tasks;pendingRestore=null;$('#bconfirm').hidden=true;
   saveSecs(true);cacheLocal();replaceAll(prevT,tasks);
-  render();renderPanel();
-  toast('Backup restored',()=>{const cur=tasks;sections=prevS;tasks=prevT;saveSecs(true);cacheLocal();replaceAll(cur,tasks);render();renderPanel()});
+  render();
+  toast('Backup restored',()=>{const cur=tasks;sections=prevS;tasks=prevT;saveSecs(true);cacheLocal();replaceAll(cur,tasks);render()});
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
@@ -534,7 +548,7 @@ document.addEventListener('click',async e=>{
 $('#bfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(offerRestore,()=>toast('Couldn’t read that file.'));e.target.value=''});
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-document.addEventListener('focusout',()=>{setTimeout(()=>{if(dirty&&!editing&&!drag)render()},0)});
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(dirty&&!editing&&!drag&&!typingInLists())render()},0)});
 }
 </script>
 <script type="module" src="sync.js"></script>

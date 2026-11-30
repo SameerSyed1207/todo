@@ -6,15 +6,16 @@ A simple, installable to-do list that sorts tasks by priority and shows how much
 
 ## Features
 
-- **Your own lists**: name them, pick a colour, add a short description, reorder, add or remove them (Edit lists).
+- **Your own lists**: tap **Edit lists** to rename them, pick a colour, add a short description, reorder, add or remove them, right where they are.
 - **Time estimates**: give each task a time (15m, 30m, 1h, 2h, 3h, your own number of minutes or "Not sure"). The top of the app shows the total time left and a bar split by list.
+- **Columns on computers**: on a computer with a mouse, lists sit side by side; phones and tablets keep them stacked.
 - **Drag and drop**: hold the handle on the right of a task to reorder it or move it to another list. Dragging over a folded list opens it while you choose a spot.
 - **Fold lists**: tap a list's name to hide its tasks.
 - **Done and undo**: tap the circle to finish a task. Deleting or clearing can be undone for a few seconds.
 - **Works offline**: changes are saved on the device and sync when you're back online.
 - **Sync (optional)**: sign in with an email and password to have the same list on all your devices. Each account has its own private list.
 - **Feels like an app**: opens full-screen from its icon, with zooming turned off.
-- **Backup**: save or copy a backup of your list, and restore it on any device (Edit lists → Backup).
+- **Backup**: save or copy a backup of your list, and restore it on any device (Settings ⚙ → Backup).
 
 ## Install it
 
@@ -24,7 +25,7 @@ A simple, installable to-do list that sorts tasks by priority and shows how much
 | Android | Open the link in **Chrome** → ⋮ menu → **Add to home screen** / **Install app** |
 | Windows / Mac | Open the link in **Edge** or **Chrome** → click the **install icon** in the address bar |
 
-Then open it from its icon and tap **Turn on sync** (or Edit lists → Sync) to sign in.
+Then open it from its icon and tap **Turn on sync** (or Settings ⚙ → Sync) to sign in.
 
 ## Files
 
@@ -61,7 +62,7 @@ service cloud.firestore {
 ## Updating the app
 
 1. Upload the changed files to this repository (Add file → Upload files).
-2. In `sw.js`, change `VERSION` (for example `todo-v3` → `todo-v4`) so every device picks up the new version.
+2. In `sw.js`, change `VERSION` (for example `todo-v6` → `todo-v7`) so every device picks up the new version.
 3. Wait a minute or two, then close and reopen the app.
 
 To let new people create an account, make sure sign-ups are on in Firebase: **Authentication → Settings → User actions → Enable create (sign-up)**.

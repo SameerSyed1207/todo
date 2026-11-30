@@ -1,5 +1,5 @@
 // Keeps the app working offline. Bump VERSION when you upload new files.
-const VERSION = 'todo-v5';
+const VERSION = 'todo-v6';
 const FILES = ['./', './index.html', './sync.js', './firebase-config.txt', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
