@@ -129,6 +129,17 @@ summary span{font-weight:500;font-size:14px}
 #toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #toast button{min-height:40px;border:0;border-radius:10px;padding:0 14px;background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer;flex:none}
 .tip{font-size:13px;color:var(--mute);margin:24px 0 0}
+/* computers (mouse + wide window): lists side by side as columns; phones and tablets keep the stacked layout */
+@media(min-width:900px) and (hover:hover) and (pointer:fine){
+  .wrap{max-width:1500px}
+  #lists{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(300px,1fr);gap:18px;overflow-x:auto;align-items:start;margin-top:26px;padding-bottom:10px;scroll-behavior:smooth}
+  .sec{margin-top:0;background:var(--card);border-radius:16px;padding:6px 14px 10px}
+  .sec .task{background:var(--card)}
+  .sec .task:last-child{border-bottom:0}
+  .sec ul{min-height:64px}
+  .sec.closed ul{min-height:0}
+  body.drag .sec ul{min-height:64px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -370,13 +381,16 @@ function saveOrder(ul){
   [...ul.querySelectorAll('.task[data-id]:not(.ghost)')].forEach((li,i)=>{const t=tasks.find(x=>x.id===li.dataset.id);if(t&&(t.ord!==i+1||t.cat!==k)){t.ord=i+1;t.cat=k;persist(t)}});
 }
 const docY=el=>{let y=0;for(let n=el;n;n=n.offsetParent)y+=n.offsetTop;return y};
+const LISTS=document.getElementById('lists');
+const docX=el=>{let x=0;for(let n=el;n;n=n.offsetParent)x+=n.offsetLeft;return x-(LISTS.contains(el)?LISTS.scrollLeft:0)};
+const COLS=matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
 function flip(fn){
   if(RM){fn();return}
   const els=[...document.querySelectorAll('#lists .task:not(.hole), #lists .sec header, #donebox, .tip')];
-  const b=new Map(els.map(e=>[e,docY(e)]));
+  const b=new Map(els.map(e=>[e,[docX(e),docY(e)]]));
   fn();
   const moved=[];
-  for(const e of els){const d=b.get(e)-docY(e);if(d){e.style.transition='none';e.style.transform=`translateY(${d}px)`;moved.push(e)}}
+  for(const e of els){const [bx,by]=b.get(e),dx=bx-docX(e),dy=by-docY(e);if(dx||dy){e.style.transition='none';e.style.transform=`translate(${dx}px,${dy}px)`;moved.push(e)}}
   if(!moved.length)return;
   document.body.offsetHeight;
   for(const e of moved){e.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';e.style.transform=''}
@@ -387,7 +401,8 @@ function place(){
   ghost.style.transform=`translate3d(${x-drag.sx}px,${y-drag.sy}px,0)`;
   const uls=[...document.querySelectorAll('#lists ul[data-k]')];if(!uls.length)return;
   let target=uls[uls.length-1];
-  for(const u of uls){const sec=u.parentElement;if(py<docY(sec)+sec.offsetHeight){target=u;break}}
+  if(COLS.matches){let bd=Infinity;for(const u of uls){const rc=u.parentElement.getBoundingClientRect(),d=x<rc.left?rc.left-x:x>rc.right?x-rc.right:0;if(d<bd){bd=d;target=u}}}
+  else for(const u of uls){const sec=u.parentElement;if(py<docY(sec)+sec.offsetHeight){target=u;break}}
   const tsec=target.parentElement,wasPeek=tsec.classList.contains('peek'),needPeek=tsec.classList.contains('closed');
   let before=null;
   const calc=()=>{before=null;for(const el of target.querySelectorAll('.task:not(.hole)')){if(el.offsetParent===null)continue;if(py<docY(el)+el.offsetHeight/2){before=el;break}}};
@@ -405,6 +420,9 @@ function autoScroll(){
   const y=drag.y,edge=80;let v=0;
   if(y<edge)v=-Math.ceil((edge-y)/6);else if(y>innerHeight-edge)v=Math.ceil((y-(innerHeight-edge))/6);
   if(v){const before=scrollY;window.scrollBy(0,v);if(scrollY!==before)place()}
+  if(COLS.matches&&LISTS.scrollWidth>LISTS.clientWidth){const lr=LISTS.getBoundingClientRect(),x=drag.x;let h=0;
+    if(x<lr.left+70)h=-Math.ceil((lr.left+70-x)/5);else if(x>lr.right-70)h=Math.ceil((x-(lr.right-70))/5);
+    if(h){const b=LISTS.scrollLeft;LISTS.style.scrollBehavior='auto';LISTS.scrollLeft+=h;if(LISTS.scrollLeft!==b)place()}}
   drag.raf=requestAnimationFrame(autoScroll);
 }
 document.addEventListener('pointerdown',e=>{
