@@ -62,7 +62,7 @@ service cloud.firestore {
 ## Updating the app
 
 1. Upload the changed files to this repository (Add file → Upload files).
-2. In `sw.js`, change `VERSION` (for example `todo-v7` → `todo-v8`) so every device picks up the new version.
+2. In `sw.js`, change `VERSION` (for example `todo-v8` → `todo-v9`) so every device picks up the new version.
 3. Wait a minute or two, then close and reopen the app.
 
 To let new people create an account, make sure sign-ups are on in Firebase: **Authentication → Settings → User actions → Enable create (sign-up)**.

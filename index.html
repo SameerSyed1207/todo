@@ -23,7 +23,7 @@
 :root{color-scheme:light dark;
  --bg:#ffffff;--ink:#17171a;--mute:#6b6b74;--line:#e6e6ea;--card:#f5f5f7;--field:#ffffff;--red:#e5484d;--focus:#2b59ff}
 @media(prefers-color-scheme:dark){:root{--bg:#111113;--ink:#f2f2f4;--mute:#9a9aa4;--line:#2a2a30;--card:#1b1b1f;--field:#141417;--focus:#8aa4ff}}
-html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y;scrollbar-gutter:stable}
 .grip,.task{-webkit-touch-callout:none}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -114,6 +114,10 @@ body.modal{overflow:hidden}
 .ibtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #editbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .sec .prow{border-top:0;border-bottom:2px solid var(--c);padding:10px 0 12px}
+.efold{display:flex;align-items:center;gap:4px;font-size:15px;min-height:40px;color:var(--ink);justify-self:start}
+.efold .chev{display:grid;place-items:center;width:20px;height:20px;transition:transform .2s ease;transform:rotate(-90deg)}
+.efold .chev svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.efold[aria-expanded=true] .chev{transform:none}
 .addlist{margin-top:22px;width:100%;min-height:52px;border-style:dashed;font-weight:600}
 .bk.first{border-top:0;margin-top:4px;padding-top:0}
 .prow{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}
@@ -234,7 +238,7 @@ function normSecs(l){
     out.push({k,n:String(s.n||'').slice(0,40),h:String(s.h||'').slice(0,80),c:hex(s.c)||PAL[out.length%PAL.length],x:!!s.x})}
   return out.length?out:null;
 }
-let editMode=false,tasks=[],sections=DEF.map(s=>({...s})),drag=null,editing=null,removing=null,col=null,dirty=false,addCat='now',addMin=30,toastTimer=null,undoFn=null,secTimer=null;
+let editMode=false,editOpen=new Set(),tasks=[],sections=DEF.map(s=>({...s})),drag=null,editing=null,removing=null,col=null,dirty=false,addCat='now',addMin=30,toastTimer=null,undoFn=null,secTimer=null;
 try{const v=JSON.parse(localStorage.getItem(LS)||'[]');if(Array.isArray(v))tasks=v}catch(e){}
 try{const v=normSecs(JSON.parse(localStorage.getItem(LSS)||'null'));if(v)sections=v}catch(e){}
 const secOf=k=>sections.find(s=>s.k===k)||sections[0];
@@ -281,16 +285,16 @@ function renderTop(){
   return {open,catOf,st,nm};
 }
 function secEditor(s,i){
-  const n=sections.length,k=esc(s.k),cnt=tasks.filter(t=>secOf(t.cat).k===s.k).length,side=matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)').matches;
+  const n=sections.length,k=esc(s.k),cnt=tasks.filter(t=>secOf(t.cat).k===s.k).length,ocnt=tasks.filter(t=>!t.done&&secOf(t.cat).k===s.k).length,side=matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)').matches;
   const conf=removing===s.k?`<div class="confirm"><div>“${esc(s.n||'Untitled')}” has ${cnt} ${cnt===1?'task':'tasks'}.</div><div class="edrow"><select aria-label="Move tasks to">${sections.filter(o=>o.k!==s.k).map(o=>`<option value="${esc(o.k)}">Move to ${esc(o.n||'Untitled')}</option>`).join('')}</select><button type="button" class="btn" data-a="pmove">Move &amp; remove</button></div><div class="edrow"><button type="button" class="btn danger" data-a="pdelall">Delete list and its tasks</button><button type="button" class="btn" data-a="pcancel">Cancel</button></div></div>`:'';
-  return `<div class="prow" data-k="${k}"><div class="pline"><span class="sw"></span><input type="text" class="pn" value="${esc(s.n)}" placeholder="List name" aria-label="List name" maxlength="40"><button type="button" class="ib" data-a="pup" aria-label="Move list ${side?'left':'up'}"${i?'':' disabled'}>${side?'←':'↑'}</button><button type="button" class="ib" data-a="pdown" aria-label="Move list ${side?'right':'down'}"${i<n-1?'':' disabled'}>${side?'→':'↓'}</button><button type="button" class="ib danger" data-a="prem" aria-label="Remove list"${n>1?'':' disabled'}>×</button></div><input type="text" class="phint" value="${esc(s.h)}" placeholder="Short description (optional)" aria-label="Description" maxlength="80"><div class="pal">${PAL.map(p=>`<button type="button" data-a="pcol" data-v="${p}" style="--s:${p}" aria-label="Colour ${p}" aria-pressed="${p===s.c}"></button>`).join('')}<label>Custom <input type="color" class="pc" value="${s.c}" aria-label="Custom colour"></label></div>${conf}</div>`;
+  return `<div class="prow" data-k="${k}"><div class="pline"><span class="sw"></span><input type="text" class="pn" value="${esc(s.n)}" placeholder="List name" aria-label="List name" maxlength="40"><button type="button" class="ib" data-a="pup" aria-label="Move list ${side?'left':'up'}"${i?'':' disabled'}>${side?'←':'↑'}</button><button type="button" class="ib" data-a="pdown" aria-label="Move list ${side?'right':'down'}"${i<n-1?'':' disabled'}>${side?'→':'↓'}</button><button type="button" class="ib danger" data-a="prem" aria-label="Remove list"${n>1?'':' disabled'}>×</button></div><input type="text" class="phint" value="${esc(s.h)}" placeholder="Short description (optional)" aria-label="Description" maxlength="80"><div class="pal">${PAL.map(p=>`<button type="button" data-a="pcol" data-v="${p}" style="--s:${p}" aria-label="Colour ${p}" aria-pressed="${p===s.c}"></button>`).join('')}<label>Custom <input type="color" class="pc" value="${s.c}" aria-label="Custom colour"></label></div>${conf}${side?'':`<button type="button" class="link efold" data-a="efold" aria-expanded="${editOpen.has(s.k)}"><span class="chev"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg></span>${editOpen.has(s.k)?'Hide tasks':(ocnt?`Show ${ocnt} ${ocnt===1?'task':'tasks'}`:'No tasks yet')}</button>`}</div>`;
 }
 function render(){
   dirty=false;
   const {open,catOf,st,nm}=renderTop();
   $('#lists').innerHTML=sections.map((s,i)=>{
     const items=open.filter(t=>catOf(t)===s.k).sort((a,b)=>a.ord-b.ord);
-    if(editMode)return `<section class="sec" style="${vars(s)}">${secEditor(s,i)}<ul data-k="${esc(s.k)}"><li class="none">Nothing here yet.</li>${items.map(row).join('')}</ul></section>`;
+    if(editMode)return `<section class="sec${!matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)').matches&&!editOpen.has(s.k)?' closed':''}" style="${vars(s)}">${secEditor(s,i)}<ul data-k="${esc(s.k)}"><li class="none">Nothing here yet.</li>${items.map(row).join('')}</ul></section>`;
     return `<section class="sec${s.x?' closed':''}" style="${vars(s)}"><header><button type="button" class="fold" data-a="fold" data-k="${esc(s.k)}" aria-expanded="${!s.x}"><span class="chev"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg></span><h2><b class="dot"></b>${nm(s)}</h2></button>${s.x&&items.length?`<span class="cnt">${items.length} ${items.length===1?'task':'tasks'}</span>`:''}${s.h&&!s.x?`<span class="hint">${esc(s.h)}</span>`:''}<span class="sum">${st(i)}</span></header><ul data-k="${esc(s.k)}"><li class="none">Nothing here yet.</li>${items.map(row).join('')}</ul></section>`;
   }).join('');
   $('#addlistbtn').hidden=!editMode;
@@ -333,13 +337,14 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a;
   if(a==='sopen'){setPanel($('#panel').hidden);return}
-  if(a==='editlists'){editMode=!editMode;removing=null;editing=null;if(!editMode)saveSecs(true);render();return}
+  if(a==='editlists'){editMode=!editMode;editOpen=new Set();removing=null;editing=null;if(!editMode)saveSecs(true);render();return}
   if(a==='pclose'){setPanel(false);return}
   if(a==='padd'){const used=new Set(sections.map(s=>s.c));sections.push({k:newId(),n:'New list',h:'',c:PAL.find(p=>!used.has(p))||PAL[sections.length%PAL.length]});saveSecs(true);render();
     const ins=document.querySelectorAll('#lists .pn');const last=ins[ins.length-1];if(last){last.focus();last.select()}return}
   const pr=b.closest('.prow');
   if(pr){
     const k=pr.dataset.k,i=sections.findIndex(s=>s.k===k),s=sections[i];if(!s)return;
+    if(a==='efold'){editOpen.has(k)?editOpen.delete(k):editOpen.add(k);render();return}
     if(a==='pcol'){s.c=b.dataset.v;saveSecs(true);render()}
     else if(a==='pup'&&i>0){[sections[i-1],sections[i]]=[sections[i],sections[i-1]];saveSecs(true);render()}
     else if(a==='pdown'&&i<sections.length-1){[sections[i+1],sections[i]]=[sections[i],sections[i+1]];saveSecs(true);render()}
