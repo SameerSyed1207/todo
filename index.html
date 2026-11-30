@@ -45,7 +45,10 @@ h1{font-size:clamp(32px,7vw,44px);line-height:1.05;margin:0;font-weight:800;lett
 .legend strong{color:var(--ink);font-weight:600;white-space:nowrap}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--c)}
 #status{font-size:13px;color:var(--mute);min-height:20px}
-.strow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.subrow{display:flex;align-items:baseline;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;margin-top:6px}
+.subrow .left{margin-top:0}
+.strow{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;text-align:right}
+#status{min-height:0}
 .link{background:none;border:0;padding:0;color:var(--focus);font-size:13px;font-weight:600;cursor:pointer;min-height:32px}
 .sync{display:grid;gap:8px}.sync input{max-width:420px}.sync .err{color:var(--red);font-size:14px;min-height:0}.sync .ok{color:var(--mute);font-size:14px}#status.warn{color:var(--red)}
 form#add{background:var(--card);border-radius:18px;padding:14px;margin:20px 0 8px;display:grid;gap:12px}
@@ -174,10 +177,11 @@ summary span{font-weight:500;font-size:14px}
 <body>
 <main class="wrap">
   <div class="head"><h1>To do</h1><div class="hbtns"><button type="button" class="btn" data-a="editlists" aria-pressed="false" id="editbtn">Edit lists</button><button type="button" class="btn ibtn" data-a="sopen" aria-expanded="false" id="sopen" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.1 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg></button></div></div>
-  <div class="left"><b id="total">0m</b> left · <span id="count">0 tasks</span></div>
+  <div class="subrow"><div class="left"><b id="total">0m</b> left · <span id="count">0 tasks</span></div>
+    <div class="strow"><div id="status" role="status"></div><button type="button" class="link" id="syncbtn" hidden data-a="sopen">Turn on sync</button></div>
+  </div>
   <div class="bar" id="bar" aria-hidden="true"></div>
   <div class="legend" id="legend"></div>
-  <div class="strow"><div id="status" role="status"></div><button type="button" class="link" id="syncbtn" hidden data-a="sopen">Turn on sync</button></div>
 
   <div id="scrim" hidden data-a="pclose"></div>
   <section id="panel" hidden role="dialog" aria-modal="true" aria-label="Settings">
