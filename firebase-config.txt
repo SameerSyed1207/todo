@@ -1,0 +1,3 @@
+PASTE YOUR FIREBASE SETTINGS HERE.
+Replace all of this text with the code Firebase shows you when you register the web app
+(the part that starts with "const firebaseConfig = {"). It's fine to paste the whole block.

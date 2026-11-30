@@ -35,7 +35,10 @@ h1{font-size:clamp(32px,7vw,44px);line-height:1.05;margin:0;font-weight:800;lett
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}
 .legend strong{color:var(--ink);font-weight:600;white-space:nowrap}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--c)}
-#status{font-size:13px;color:var(--mute);margin-top:6px;min-height:20px}#status.warn{color:var(--red)}
+#status{font-size:13px;color:var(--mute);min-height:20px}
+.strow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.link{background:none;border:0;padding:0;color:var(--focus);font-size:13px;font-weight:600;cursor:pointer;min-height:32px}
+.sync{display:grid;gap:8px}.sync input{max-width:420px}.sync .err{color:var(--red);font-size:14px;min-height:0}.sync .ok{color:var(--mute);font-size:14px}#status.warn{color:var(--red)}
 form#add{background:var(--card);border-radius:18px;padding:14px;margin:20px 0 8px;display:grid;gap:12px}
 input,select,button{font:inherit;color:inherit}
 input[type=text],input[type=number],select{font-size:16px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
@@ -134,12 +137,13 @@ summary span{font-weight:500;font-size:14px}
   <div class="left"><b id="total">0m</b> left · <span id="count">0 tasks</span></div>
   <div class="bar" id="bar" aria-hidden="true"></div>
   <div class="legend" id="legend"></div>
-  <div id="status" role="status"></div>
+  <div class="strow"><div id="status" role="status"></div><button type="button" class="link" id="syncbtn" hidden data-a="popen">Turn on sync</button></div>
 
   <section id="panel" hidden aria-label="Edit your lists">
     <div class="ph"><h2>Your lists</h2><button type="button" class="pri" data-a="pclose">Done</button></div>
     <div id="plist"></div>
     <button type="button" class="btn" data-a="padd">+ Add a list</button>
+    <div class="bk" id="syncbox" hidden></div>
     <div class="bk">
       <h3>Backup</h3>
       <p>Your list is saved on this phone. Save a backup now and then, just in case.</p>
@@ -210,16 +214,18 @@ tasks=tasks.filter(t=>t&&t.id&&t.id!==SEC).map(norm);
 const body=t=>{const b=norm(t);delete b.id;return b};
 
 function status(msg,warn){const s=$('#status');s.textContent=msg;s.classList.toggle('warn',!!warn)}
-const queues={};
-function q(id,fn){queues[id]=(queues[id]||Promise.resolve()).then(fn).catch(e=>status(e&&e.code==='quota_exceeded'?'Storage is full — clear some done tasks.':'Couldn’t save that change.',1))}
+const cacheLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(tasks));localStorage.setItem(LSS,JSON.stringify(sections))}catch(e){}};
+const remoteErr=e=>status('Couldn’t sync that change'+(e&&e.code?' ('+e.code+')':'')+'.',1);
+function remote(id,fn){if(!col)return;try{const p=fn(col.doc(id));if(p&&p.catch)p.catch(remoteErr)}catch(e){remoteErr(e)}}
 function persist(t,del){
-  if(col)q(t.id,()=>del?col.doc(t.id).delete():col.doc(t.id).set(body(t)));
-  else{try{localStorage.setItem(LS,JSON.stringify(tasks))}catch(e){}}
+  try{localStorage.setItem(LS,JSON.stringify(tasks))}catch(e){}
+  remote(t.id,d=>del?d.delete():d.set(body(t)));
 }
+function replaceAll(oldT,newT){const keep=new Set(newT.map(t=>t.id));oldT.forEach(t=>{if(!keep.has(t.id))remote(t.id,d=>d.delete())});newT.forEach(t=>remote(t.id,d=>d.set(body(t))))}
 function saveSecs(now){
   clearTimeout(secTimer);
   const go=()=>{const list=sections.map(s=>({...s}));
-    if(col)q(SEC,()=>col.doc(SEC).set({list}));else{try{localStorage.setItem(LSS,JSON.stringify(list))}catch(e){}}};
+    try{localStorage.setItem(LSS,JSON.stringify(list))}catch(e){}remote(SEC,d=>d.set({list}))};
   if(now)go();else secTimer=setTimeout(go,600);
 }
 
@@ -451,7 +457,18 @@ document.addEventListener('keydown',e=>{
 
 render();
 
-status('Saved on this phone.');
+status('Saved on this device.');
+/* bridge for sync.js */
+window.TodoApp={
+  state:()=>({sections:sections.map(s=>({...s})),tasks:tasks.map(t=>({...t}))}),
+  body,SEC,status,
+  setRemote(adapter){col=adapter||null},
+  applyRemote(o){
+    if(o.sections){const l=normSecs(o.sections);if(l&&!$('#panel').contains(document.activeElement))sections=l}
+    if(o.tasks)tasks=o.tasks.filter(t=>t&&t.id&&t.id!==SEC).map(norm);
+    cacheLocal();refresh();
+  }
+};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 /* backup & restore */
@@ -473,9 +490,9 @@ function offerRestore(txt){
 function applyRestore(){
   if(!pendingRestore)return;const prevS=sections,prevT=tasks;
   sections=pendingRestore.sections;tasks=pendingRestore.tasks;pendingRestore=null;$('#bconfirm').hidden=true;
-  saveSecs(true);try{localStorage.setItem(LS,JSON.stringify(tasks))}catch(e){}
+  saveSecs(true);cacheLocal();replaceAll(prevT,tasks);
   render();renderPanel();
-  toast('Backup restored',()=>{sections=prevS;tasks=prevT;saveSecs(true);try{localStorage.setItem(LS,JSON.stringify(tasks))}catch(e){}render();renderPanel()});
+  toast('Backup restored',()=>{const cur=tasks;sections=prevS;tasks=prevT;saveSecs(true);cacheLocal();replaceAll(cur,tasks);render();renderPanel()});
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
@@ -498,5 +515,6 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(dirty&&!editing&&!drag)render()},0)});
 }
 </script>
+<script type="module" src="sync.js"></script>
 </body>
 </html>
