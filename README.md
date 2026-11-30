@@ -13,6 +13,7 @@ A simple, installable to-do list that sorts tasks by priority and shows how much
 - **Done and undo**: tap the circle to finish a task. Deleting or clearing can be undone for a few seconds.
 - **Works offline**: changes are saved on the device and sync when you're back online.
 - **Sync (optional)**: sign in with an email and password to have the same list on all your devices. Each account has its own private list.
+- **Feels like an app**: opens full-screen from its icon, with zooming turned off.
 - **Backup**: save or copy a backup of your list, and restore it on any device (Edit lists → Backup).
 
 ## Install it
@@ -35,11 +36,23 @@ Then open it from its icon and tap **Turn on sync** (or Edit lists → Sync) to 
 | `sw.js` | Makes the app work offline |
 | `manifest.webmanifest` | App name and icons for installing |
 | `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | App icons |
-| `firestore-rules.txt` | Copy of the database security rules used in Firebase |
 
 ## How sync works
 
-Tasks are stored in a Firebase (Cloud Firestore) database. Each signed-in person can only read and write their own list, as set by the rules in `firestore-rules.txt`. Sign-in is by email and password.
+Tasks are stored in a Firebase (Cloud Firestore) database. Each signed-in person can only read and write their own list. Sign-in is by email and password.
+
+These are the database rules set in Firebase (Firestore Database → Rules):
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+```
 
 **About the Firebase key:** GitHub may flag the key in `firebase-config.txt` as a secret. A Firebase web key only identifies the project and is meant to be public. Your data is protected by the sign-in and the database rules, not by the key.
 
@@ -48,7 +61,7 @@ Tasks are stored in a Firebase (Cloud Firestore) database. Each signed-in person
 ## Updating the app
 
 1. Upload the changed files to this repository (Add file → Upload files).
-2. In `sw.js`, change `VERSION` (for example `todo-v2` → `todo-v3`) so every device picks up the new version.
+2. In `sw.js`, change `VERSION` (for example `todo-v3` → `todo-v4`) so every device picks up the new version.
 3. Wait a minute or two, then close and reopen the app.
 
 To let new people create an account, make sure sign-ups are on in Firebase: **Authentication → Settings → User actions → Enable create (sign-up)**.
